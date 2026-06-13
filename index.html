@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChefFlow | AI Cooking Schedule & To-Do List</title>
+  <meta name="description" content="Generate an interactive, step-by-step cooking timeline tailored perfectly to your day's schedule, ingredients, and mood using AI.">
+  
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <!-- Background Glows -->
+  <div class="glow-sphere glow-sphere-1" aria-hidden="true"></div>
+  <div class="glow-sphere glow-sphere-2" aria-hidden="true"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          </svg>
+        </div>
+        <h1 class="logo-text">Chef<span>Flow</span></h1>
+      </div>
+      <p class="tagline">Your AI-Powered Kitchen Assistant</p>
+      
+      <div class="header-actions">
+        <button id="btn-demo-mode" class="btn btn-secondary btn-small" title="Toggle Demo Mode with preloaded recipes">
+          Demo Mode: <span id="demo-status">ON</span>
+        </button>
+        <button id="btn-open-settings" class="btn btn-icon" aria-label="Open API settings" title="Set Gemini API Key">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- Section: Day Input Form -->
+      <section id="section-inputs" class="card form-card">
+        <h2 class="section-title">Design Your Cooking Flow</h2>
+        <p class="section-subtitle">Tell ChefFlow about your schedule, ingredients, and mood, and we'll craft the perfect cooking to-do list.</p>
+        
+        <form id="form-flow-generator" novalidate>
+          <!-- Busy slider/selector -->
+          <div class="form-group">
+            <label class="form-label" for="input-busyness">How busy is your day?</label>
+            <div class="busyness-selector">
+              <input type="radio" name="busyness" id="busy-relaxed" value="Relaxed" checked>
+              <label for="busy-relaxed">
+                <span class="emoji" aria-hidden="true">😌</span>
+                <span class="title">Relaxed</span>
+                <span class="desc">Plenty of time</span>
+              </label>
+              
+              <input type="radio" name="busyness" id="busy-moderate" value="Moderate">
+              <label for="busy-moderate">
+                <span class="emoji" aria-hidden="true">🏃</span>
+                <span class="title">Moderate</span>
+                <span class="desc">A bit rushed</span>
+              </label>
+              
+              <input type="radio" name="busyness" id="busy-busy" value="Super Busy">
+              <label for="busy-busy">
+                <span class="emoji" aria-hidden="true">⚡</span>
+                <span class="title">Super Busy</span>
+                <span class="desc">No time to waste</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Time slider -->
+          <div class="form-row">
+            <div class="form-group col-6">
+              <label class="form-label" for="input-time">Available Cooking Window</label>
+              <div class="range-container">
+                <input type="range" id="input-time" min="15" max="90" step="15" value="30" aria-valuemin="15" aria-valuemax="90" aria-valuenow="30">
+                <div class="range-display"><span id="time-val">30</span> minutes</div>
+              </div>
+            </div>
+
+            <!-- Dietary preference selector -->
+            <div class="form-group col-6">
+              <label class="form-label" for="input-diet">Dietary Preference</label>
+              <select id="input-diet" class="form-control">
+                <option value="None">No Preference</option>
+                <option value="High Protein">High Protein</option>
+                <option value="Vegan">Vegan</option>
+                <option value="Vegetarian">Vegetarian</option>
+                <option value="Gluten-Free">Gluten-Free</option>
+                <option value="Low Carb">Low Carb</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Ingredients on hand -->
+          <div class="form-group">
+            <label class="form-label" for="input-ingredients">Ingredients on hand (e.g. fridge leftovers)</label>
+            <textarea id="input-ingredients" class="form-control" rows="3" placeholder="Enter ingredients you want to use, e.g. chicken breast, spinach, garlic, rice, pasta..."></textarea>
+          </div>
+
+          <!-- Mood / Vibe -->
+          <div class="form-group">
+            <label class="form-label" for="input-mood">Craving or Vibe (Optional)</label>
+            <input type="text" id="input-mood" class="form-control" placeholder="e.g. Warm comfort food, fresh salad, spicy noodle bowl...">
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" id="btn-generate" class="btn btn-primary btn-block">
+            <span class="btn-text">Generate AI Cooking Flow</span>
+            <span class="btn-loader" aria-hidden="true">
+              <svg class="spinner" viewBox="0 0 50 50">
+                <circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="5"></circle>
+              </svg>
+            </span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Section: Active Cooking Dashboard -->
+      <section id="section-dashboard" class="dashboard-grid hidden">
+        <!-- Dashboard Left Panel: Meal Card & Shopping List -->
+        <div class="dashboard-side">
+          <button id="btn-back-to-input" class="btn btn-secondary btn-icon-text">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            Edit Parameters
+          </button>
+
+          <!-- Meal Details Card -->
+          <div class="card meal-card">
+            <div class="meal-header">
+              <span id="meal-difficulty" class="badge">Easy</span>
+              <h2 id="meal-title">One-Pan Garlic Herb Chicken</h2>
+              <p id="meal-desc">A quick, delicious, and healthy option for a busy evening.</p>
+            </div>
+            
+            <div class="meal-meta">
+              <div class="meta-item">
+                <span class="meta-icon">⏱️</span>
+                <div class="meta-label">Prep Time</div>
+                <div id="meal-prep" class="meta-val">10 mins</div>
+              </div>
+              <div class="meta-item">
+                <span class="meta-icon">🍳</span>
+                <div class="meta-label">Cook Time</div>
+                <div id="meal-cook" class="meta-val">20 mins</div>
+              </div>
+            </div>
+
+            <!-- Ingredients Used -->
+            <div class="ingredients-box">
+              <h3>In Your Fridge</h3>
+              <ul id="list-fridge" class="bullet-list">
+                <!-- dynamically populated -->
+              </ul>
+            </div>
+            
+            <!-- Shopping List Card -->
+            <div class="shopping-box hidden" id="shopping-container">
+              <h3>Shopping List (To Buy)</h3>
+              <ul id="list-shopping" class="shopping-list">
+                <!-- dynamically populated -->
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Right Panel: Cooking Timeline -->
+        <div class="dashboard-main">
+          <div class="timeline-header card">
+            <div class="progress-container">
+              <div class="progress-info">
+                <h2>Cooking Schedule</h2>
+                <div class="progress-percent"><span id="completed-count">0</span> / <span id="total-count">0</span> completed</div>
+              </div>
+              <div class="progress-bar-bg">
+                <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Timeline Steps -->
+          <div id="timeline-steps" class="timeline-container">
+            <!-- Steps are dynamically generated here -->
+          </div>
+
+          <!-- Add Step Widget -->
+          <div class="card add-step-card">
+            <button id="btn-show-add-form" class="btn btn-secondary btn-block">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Add Custom Step
+            </button>
+            
+            <form id="form-add-step" class="add-step-form hidden">
+              <h3>Add Custom Cooking Step</h3>
+              <div class="form-row">
+                <div class="form-group col-4">
+                  <label class="form-label" for="add-step-time">Time/Phase</label>
+                  <input type="text" id="add-step-time" class="form-control" placeholder="e.g. Minutes 0-5" required>
+                </div>
+                <div class="form-group col-8">
+                  <label class="form-label" for="add-step-task">Task Title</label>
+                  <input type="text" id="add-step-task" class="form-control" placeholder="e.g. Dice the onions" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="add-step-details">Details</label>
+                <textarea id="add-step-details" class="form-control" rows="2" placeholder="e.g. Cut onions into fine pieces. Set aside."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="add-step-timer">Timer (optional, in minutes)</label>
+                <input type="number" id="add-step-timer" class="form-control" min="0" placeholder="e.g. 5">
+              </div>
+              <div class="form-actions">
+                <button type="button" id="btn-cancel-add-step" class="btn btn-secondary">Cancel</button>
+                <button type="submit" class="btn btn-primary">Add Step</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: API Settings -->
+  <div id="modal-settings" class="modal-overlay hidden" aria-modal="true" role="dialog">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Gemini API Configuration</h2>
+        <button id="btn-close-settings" class="btn-close" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>To generate customized cooking lists using Google's Gemini AI, insert your API key below. The key is stored securely inside your local browser memory only.</p>
+        
+        <div class="form-group">
+          <label class="form-label" for="input-api-key">Gemini API Key</label>
+          <input type="password" id="input-api-key" class="form-control" placeholder="AIzaSy...">
+          <small class="form-help">Don't have a key? You can get a free one in Google AI Studio. Or keep Demo Mode enabled to test the app with offline recipes.</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-clear-settings" class="btn btn-danger">Clear Key</button>
+        <button id="btn-save-settings" class="btn btn-primary">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
